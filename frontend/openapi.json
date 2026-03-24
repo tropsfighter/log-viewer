@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "日志查看器 API",
+    "description": "本地日志目录 `logs/` 列表与内容查询。静态页面由同一服务托管。",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "当前主机"
+    }
+  ],
+  "paths": {
+    "/api/logs/files": {
+      "get": {
+        "summary": "列出 logs 目录下的 .log 文件",
+        "operationId": "listLogFiles",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "dir": { "type": "string", "description": "logs 目录绝对路径" },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": { "type": "string", "example": "docker.log" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "logs 目录不存在或不可访问"
+          },
+          "500": {
+            "description": "服务器错误"
+          }
+        }
+      }
+    },
+    "/api/logs": {
+      "get": {
+        "summary": "读取日志尾部（可选关键字过滤）",
+        "operationId": "getLogTail",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "query",
+            "description": "logs 目录下的文件名（仅 basename，禁止路径分隔符）。未指定时可回退到环境变量 LOG_FILE_PATH。",
+            "required": false,
+            "schema": { "type": "string", "example": "docker.log" }
+          },
+          {
+            "name": "lines",
+            "in": "query",
+            "description": "返回尾部最大行数（受服务器 MAX_LINES 上限约束）",
+            "required": false,
+            "schema": { "type": "integer", "default": 200, "minimum": 1 }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "仅保留包含该关键字的行（不区分大小写），在尾部截取之前过滤",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "path": { "type": "string", "description": "实际读取的文件绝对路径" },
+                    "source": { "type": "string", "description": "简短来源说明，如 logs/docker.log" },
+                    "totalLines": { "type": "integer" },
+                    "returned": { "type": "integer" },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "n": { "type": "integer", "description": "在原文件中的行号（从 1 起）" },
+                          "text": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误或未指定 file 且未配置 LOG_FILE_PATH"
+          },
+          "404": {
+            "description": "日志文件不存在"
+          },
+          "503": {
+            "description": "未配置日志来源等"
+          },
+          "500": {
+            "description": "读取失败"
+          }
+        }
+      }
+    }
+  }
+}
