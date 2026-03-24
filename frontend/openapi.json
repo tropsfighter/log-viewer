@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "日志查看器 API",
-    "description": "本地日志目录 `logs/` 列表与内容查询。静态页面由同一服务托管。",
+    "description": "本地日志目录（默认仓库 `sample-logs/`，可用环境变量 `LOGS_DIR` 覆盖）列表与内容查询。静态页面由同一服务托管。",
     "version": "1.0.0"
   },
   "servers": [
@@ -14,7 +14,7 @@
   "paths": {
     "/api/logs/files": {
       "get": {
-        "summary": "列出 logs 目录下的 .log 文件",
+        "summary": "列出日志目录（LOGS_DIR）下的 .log 文件",
         "operationId": "listLogFiles",
         "responses": {
           "200": {
@@ -24,7 +24,7 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "dir": { "type": "string", "description": "logs 目录绝对路径" },
+                    "dir": { "type": "string", "description": "日志目录绝对路径" },
                     "files": {
                       "type": "array",
                       "items": {
@@ -40,7 +40,7 @@
             }
           },
           "503": {
-            "description": "logs 目录不存在或不可访问"
+            "description": "日志目录不存在或不可访问"
           },
           "500": {
             "description": "服务器错误"
@@ -56,7 +56,7 @@
           {
             "name": "file",
             "in": "query",
-            "description": "logs 目录下的文件名（仅 basename，禁止路径分隔符）。未指定时可回退到环境变量 LOG_FILE_PATH。",
+            "description": "日志目录下的文件名（仅 basename，禁止路径分隔符）。未指定时可回退到环境变量 LOG_FILE_PATH。",
             "required": false,
             "schema": { "type": "string", "example": "docker.log" }
           },
@@ -84,7 +84,7 @@
                   "type": "object",
                   "properties": {
                     "path": { "type": "string", "description": "实际读取的文件绝对路径" },
-                    "source": { "type": "string", "description": "简短来源说明，如 logs/docker.log" },
+                    "source": { "type": "string", "description": "简短来源说明，如 sample-logs/docker.log" },
                     "totalLines": { "type": "integer" },
                     "returned": { "type": "integer" },
                     "lines": {

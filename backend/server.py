@@ -15,7 +15,20 @@ from read_log_tail import read_log_tail
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT / "frontend"
-LOGS_DIR = ROOT / "logs"
+
+
+def _resolve_logs_dir() -> Path:
+    """目录内放 *.log；相对路径相对仓库根目录 ROOT，与启动时 cwd 无关。"""
+    raw = (os.environ.get("LOGS_DIR") or "").strip()
+    if not raw:
+        return ROOT / "sample-logs"
+    p = Path(os.path.expandvars(raw)).expanduser()
+    if p.is_absolute():
+        return p.resolve()
+    return (ROOT / p).resolve()
+
+
+LOGS_DIR = _resolve_logs_dir()
 
 PORT = int(os.environ.get("PORT", "3000"))
 try:
@@ -110,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
         if not LOGS_DIR.is_dir():
             self._send_json(
                 503,
-                {"error": "logs 目录不存在", "path": str(LOGS_DIR.resolve())},
+                {"error": "日志目录不存在", "path": str(LOGS_DIR.resolve())},
             )
             return
         try:
@@ -133,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if hit and "path" in hit:
                 resolved = hit["path"]
-                source_label = f"logs/{hit['name']}"
+                source_label = f"{LOGS_DIR.name}/{hit['name']}"
 
         if not resolved and LOG_FILE_PATH:
             fp = Path(LOG_FILE_PATH).expanduser()
@@ -147,7 +160,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(
                 400,
                 {
-                    "error": "请指定查询参数 file（logs 目录下的文件名），或设置环境变量 LOG_FILE_PATH",
+                    "error": "请指定查询参数 file（日志目录下的文件名），或设置环境变量 LOG_FILE_PATH",
                 },
             )
             return
@@ -239,10 +252,10 @@ def main() -> None:
         _fp = Path(LOG_FILE_PATH).expanduser()
         _shown = str(_fp.resolve()) if _fp.is_absolute() else str((Path.cwd() / _fp).resolve())
     else:
-        _shown = "(未设置，请在前端选择 logs 下文件)"
+        _shown = "(未设置，请在前端选择日志目录下文件)"
     print(
         f"日志查看器: http://127.0.0.1:{PORT}/  （若失败请用此地址，勿用 file:// 打开 HTML）\n"
-        f"logs 目录: {LOGS_DIR.resolve()}\n"
+        f"日志目录 LOGS_DIR: {LOGS_DIR.resolve()}\n"
         f"LOG_FILE_PATH: {_shown}",
         flush=True,
     )

@@ -3,6 +3,7 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 if not defined PORT set "PORT=3000"
+if not defined LOGS_DIR set "LOGS_DIR=sample-logs"
 
 set "PY="
 where py >nul 2>&1
@@ -17,7 +18,7 @@ if not defined PY (
 
 echo 启动后端 ^(Python，托管前端静态资源^)… 端口 %PORT%
 echo 工作目录: %CD%
-start "Log viewer backend" /D "%~dp0" cmd /k "set PORT=%PORT%& %PY% backend\server.py"
+start "Log viewer backend" /D "%~dp0" cmd /k "set PORT=%PORT%& set LOGS_DIR=%LOGS_DIR%& %PY% backend\server.py"
 
 echo 等待服务就绪…
 timeout /t 3 /nobreak >nul

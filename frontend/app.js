@@ -58,7 +58,7 @@ async function loadLogFileList() {
 
     const files = data.files || [];
     if (files.length === 0) {
-      setStatus("logs 目录下没有 .log 文件", true);
+      setStatus("日志目录下没有 .log 文件", true);
       els.meta.textContent = data.dir ? `目录: ${data.dir}` : "";
       return false;
     }
@@ -72,7 +72,7 @@ async function loadLogFileList() {
     }
     els.logFile.append(frag);
     setStatus("", false);
-    els.meta.textContent = `logs: ${data.dir}`;
+    els.meta.textContent = `目录: ${data.dir}`;
     return true;
   } catch (e) {
     setStatus(fetchErrorHint(e), true);
